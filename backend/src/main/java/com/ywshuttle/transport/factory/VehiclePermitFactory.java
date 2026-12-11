@@ -6,7 +6,7 @@ import com.ywshuttle.transport.domain.VehiclePermit;
 import java.time.LocalDate;
 
 public class VehiclePermitFactory {
-    public static VehiclePermit createVehiclePermit(Integer permitNo, LocalDate issueDate, LocalDate expiryDate, Vehicle vehicle) {
+    public static VehiclePermit createVehiclePermit(String permitNo, LocalDate issueDate, LocalDate expiryDate, Vehicle vehicle) {
         return new VehiclePermit(permitNo, issueDate, expiryDate, vehicle);
     }
 }

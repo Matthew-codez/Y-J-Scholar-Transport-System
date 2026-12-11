@@ -24,7 +24,7 @@ public class Parent {
     @OneToMany(mappedBy = "parent")
     private List<Scholar> scholars = new ArrayList<>();
 
-    protected Parent() {}
+    public Parent() {}
 
     public Parent(String name, String phoneNo, String email) {
         this.name = name;

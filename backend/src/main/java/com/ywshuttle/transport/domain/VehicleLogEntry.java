@@ -34,7 +34,7 @@ public class VehicleLogEntry {
     @JoinColumn(name = "vehicle_id")
     private Vehicle vehicle;
 
-    protected VehicleLogEntry() {}
+    public VehicleLogEntry() {}
 
     public VehicleLogEntry(LocalDate date, LocalTime time, Double openingKm, Double closingKm, Double totalBusinessKm, Double totalPersonalKm, Vehicle vehicle) {
         this.date = date;

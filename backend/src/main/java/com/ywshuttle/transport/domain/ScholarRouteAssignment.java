@@ -25,7 +25,7 @@ public class ScholarRouteAssignment {
     @Column(name = "end_date")
     private LocalDate endDate;
 
-    protected ScholarRouteAssignment() {}
+    public ScholarRouteAssignment() {}
 
     public ScholarRouteAssignment(Scholar scholar, Route route, LocalDate startDate, LocalDate endDate) {
         this.scholar = scholar;

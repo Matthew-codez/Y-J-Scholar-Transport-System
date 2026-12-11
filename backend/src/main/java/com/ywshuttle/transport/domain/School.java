@@ -21,7 +21,7 @@ public class School {
     @OneToMany(mappedBy = "school")
     private List<Scholar> scholars = new ArrayList<>();
 
-    protected School() {}
+    public School() {}
 
     public School(String name, String schoolLocation) {
         this.name = name;

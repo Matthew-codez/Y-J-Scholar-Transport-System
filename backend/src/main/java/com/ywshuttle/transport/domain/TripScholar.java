@@ -18,7 +18,11 @@ public class TripScholar {
     @JoinColumn(name = "route_id")
     private Route route;
 
-    protected TripScholar() {}
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "log_entry_id")
+    private VehicleLogEntry vehicleLogEntry;
+
+    public TripScholar() {}
 
     public TripScholar(Scholar scholar, Route route) {
         this.scholar = scholar;
@@ -31,4 +35,6 @@ public class TripScholar {
     public void setScholar(Scholar scholar) { this.scholar = scholar; }
     public Route getRoute() { return route; }
     public void setRoute(Route route) { this.route = route; }
+    public VehicleLogEntry getVehicleLogEntry() { return vehicleLogEntry; }
+    public void setVehicleLogEntry(VehicleLogEntry vehicleLogEntry) { this.vehicleLogEntry = vehicleLogEntry; }
 }

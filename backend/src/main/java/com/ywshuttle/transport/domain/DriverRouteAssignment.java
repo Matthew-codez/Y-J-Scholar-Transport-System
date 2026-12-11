@@ -25,7 +25,7 @@ public class DriverRouteAssignment {
     @Column(name = "end_date")
     private LocalDate endDate;
 
-    protected DriverRouteAssignment() {}
+    public DriverRouteAssignment() {}
 
     public DriverRouteAssignment(Driver driver, Route route, LocalDate startDate, LocalDate endDate) {
         this.driver = driver;

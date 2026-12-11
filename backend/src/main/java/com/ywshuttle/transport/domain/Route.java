@@ -28,7 +28,7 @@ public class Route {
     @OneToMany(mappedBy = "route")
     private List<Scholar> scholars = new ArrayList<>();
 
-    protected Route() {}
+    public Route() {}
 
     public Route(String pickupArea, String dropoffArea, BigDecimal monthlyFee, Double distance) {
         this.pickupArea = pickupArea;

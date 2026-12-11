@@ -29,7 +29,7 @@ public class Driver {
     @OneToMany(mappedBy = "driver")
     private List<Attendance> attendances = new ArrayList<>();
 
-    protected Driver() {}
+    public Driver() {}
 
     public Driver(String name, String phoneNo, EmploymentStatus employmentStatus) {
         this.name = name;

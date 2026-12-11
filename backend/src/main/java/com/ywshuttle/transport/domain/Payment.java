@@ -1,5 +1,7 @@
 package com.ywshuttle.transport.domain;
 
+import java.math.BigDecimal;
+
 import jakarta.persistence.*;
 import java.time.LocalDate;
 
@@ -14,8 +16,8 @@ public class Payment {
     @Column(name = "payment_date", nullable = false)
     private LocalDate paymentDate;
 
-    @Column(nullable = false)
-    private Double amount;
+    @Column(nullable = false, precision = 12, scale = 2)
+    private BigDecimal amount;
 
     @Column(nullable = false)
     private String method;
@@ -30,9 +32,9 @@ public class Payment {
     @JoinColumn(name = "parent_id")
     private Parent parent;
 
-    protected Payment() {}
+    public Payment() {}
 
-    public Payment(LocalDate paymentDate, Double amount, String method, String reference, String status, Parent parent) {
+    public Payment(LocalDate paymentDate, BigDecimal amount, String method, String reference, String status, Parent parent) {
         this.paymentDate = paymentDate;
         this.amount = amount;
         this.method = method;
@@ -45,8 +47,8 @@ public class Payment {
     public void setPaymentId(Integer paymentId) { this.paymentId = paymentId; }
     public LocalDate getPaymentDate() { return paymentDate; }
     public void setPaymentDate(LocalDate paymentDate) { this.paymentDate = paymentDate; }
-    public Double getAmount() { return amount; }
-    public void setAmount(Double amount) { this.amount = amount; }
+    public BigDecimal getAmount() { return amount; }
+    public void setAmount(BigDecimal amount) { this.amount = amount; }
     public String getMethod() { return method; }
     public void setMethod(String method) { this.method = method; }
     public String getReference() { return reference; }

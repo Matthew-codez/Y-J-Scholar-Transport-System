@@ -5,7 +5,7 @@ import com.ywshuttle.transport.domain.Vehicle;
 import com.ywshuttle.transport.domain.enums.VehicleStatus;
 
 public class VehicleFactory {
-    public static Vehicle createVehicle(Integer regNo, Integer capacity, String type, VehicleStatus status, Driver driver) {
+    public static Vehicle createVehicle(String regNo, Integer capacity, String type, VehicleStatus status, Driver driver) {
         return new Vehicle(regNo, capacity, type, status, driver);
     }
 }

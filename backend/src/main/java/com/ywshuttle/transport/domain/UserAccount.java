@@ -25,7 +25,11 @@ public class UserAccount {
     @Column(nullable = false)
     private String role = "USER";
 
-    protected UserAccount() {}
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "driver_id")
+    private Driver driver;
+
+    public UserAccount() {}
 
     public UserAccount(String username, String email, String password, String role) {
         this.username = username;
@@ -44,4 +48,6 @@ public class UserAccount {
     public void setPassword(String password) { this.password = password; }
     public String getRole() { return role; }
     public void setRole(String role) { this.role = role; }
+    public Driver getDriver() { return driver; }
+    public void setDriver(Driver driver) { this.driver = driver; }
 }

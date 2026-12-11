@@ -12,7 +12,7 @@ public class VehiclePermit {
     private Integer permitId;
 
     @Column(name = "permit_no", nullable = false)
-    private Integer permitNo;
+    private String permitNo;
 
     @Column(name = "issue_date")
     private LocalDate issueDate;
@@ -24,9 +24,9 @@ public class VehiclePermit {
     @JoinColumn(name = "vehicle_id")
     private Vehicle vehicle;
 
-    protected VehiclePermit() {}
+    public VehiclePermit() {}
 
-    public VehiclePermit(Integer permitNo, LocalDate issueDate, LocalDate expiryDate, Vehicle vehicle) {
+    public VehiclePermit(String permitNo, LocalDate issueDate, LocalDate expiryDate, Vehicle vehicle) {
         this.permitNo = permitNo;
         this.issueDate = issueDate;
         this.expiryDate = expiryDate;
@@ -35,8 +35,8 @@ public class VehiclePermit {
 
     public Integer getPermitId() { return permitId; }
     public void setPermitId(Integer permitId) { this.permitId = permitId; }
-    public Integer getPermitNo() { return permitNo; }
-    public void setPermitNo(Integer permitNo) { this.permitNo = permitNo; }
+    public String getPermitNo() { return permitNo; }
+    public void setPermitNo(String permitNo) { this.permitNo = permitNo; }
     public LocalDate getIssueDate() { return issueDate; }
     public void setIssueDate(LocalDate issueDate) { this.issueDate = issueDate; }
     public LocalDate getExpiryDate() { return expiryDate; }

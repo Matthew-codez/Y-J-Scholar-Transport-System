@@ -34,7 +34,7 @@ public class Scholar {
     @JoinColumn(name = "route_id")
     private Route route;
 
-    protected Scholar() {}
+    public Scholar() {}
 
     public Scholar(String name, String pickupAddress, String dropoffAddress, String scholarStatus, Parent parent, School school, Route route) {
         this.name = name;

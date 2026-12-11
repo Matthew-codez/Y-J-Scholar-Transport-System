@@ -28,7 +28,7 @@ public class Attendance {
     @JoinColumn(name = "driver_id")
     private Driver driver;
 
-    protected Attendance() {}
+    public Attendance() {}
 
     public Attendance(LocalDate attendanceDate, String status, LocalTime timeIn, LocalTime timeOut, Driver driver) {
         this.attendanceDate = attendanceDate;

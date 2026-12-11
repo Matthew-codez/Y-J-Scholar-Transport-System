@@ -11,8 +11,8 @@ public class Vehicle {
     @Column(name = "vehicle_id")
     private Integer vehicleId;
 
-    @Column(name = "reg_no", nullable = false)
-    private Integer regNo;
+    @Column(name = "reg_no", nullable = false, unique = true)
+    private String regNo;
 
     @Column(nullable = false)
     private Integer capacity;
@@ -28,9 +28,9 @@ public class Vehicle {
     @JoinColumn(name = "driver_id")
     private Driver driver;
 
-    protected Vehicle() {}
+    public Vehicle() {}
 
-    public Vehicle(Integer regNo, Integer capacity, String type, VehicleStatus status, Driver driver) {
+    public Vehicle(String regNo, Integer capacity, String type, VehicleStatus status, Driver driver) {
         this.regNo = regNo;
         this.capacity = capacity;
         this.type = type;
@@ -40,8 +40,8 @@ public class Vehicle {
 
     public Integer getVehicleId() { return vehicleId; }
     public void setVehicleId(Integer vehicleId) { this.vehicleId = vehicleId; }
-    public Integer getRegNo() { return regNo; }
-    public void setRegNo(Integer regNo) { this.regNo = regNo; }
+    public String getRegNo() { return regNo; }
+    public void setRegNo(String regNo) { this.regNo = regNo; }
     public Integer getCapacity() { return capacity; }
     public void setCapacity(Integer capacity) { this.capacity = capacity; }
     public String getType() { return type; }

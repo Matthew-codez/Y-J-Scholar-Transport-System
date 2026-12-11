@@ -1,5 +1,7 @@
 package com.ywshuttle.transport.domain;
 
+import java.math.BigDecimal;
+
 import jakarta.persistence.*;
 import java.time.LocalDate;
 
@@ -17,8 +19,8 @@ public class VehicleMaintenance {
     @Column(nullable = false)
     private String type;
 
-    @Column(nullable = false)
-    private Double cost;
+    @Column(nullable = false, precision = 12, scale = 2)
+    private BigDecimal cost;
 
     private String description;
 
@@ -26,9 +28,9 @@ public class VehicleMaintenance {
     @JoinColumn(name = "vehicle_id")
     private Vehicle vehicle;
 
-    protected VehicleMaintenance() {}
+    public VehicleMaintenance() {}
 
-    public VehicleMaintenance(LocalDate date, String type, Double cost, String description, Vehicle vehicle) {
+    public VehicleMaintenance(LocalDate date, String type, BigDecimal cost, String description, Vehicle vehicle) {
         this.date = date;
         this.type = type;
         this.cost = cost;
@@ -42,8 +44,8 @@ public class VehicleMaintenance {
     public void setDate(LocalDate date) { this.date = date; }
     public String getType() { return type; }
     public void setType(String type) { this.type = type; }
-    public Double getCost() { return cost; }
-    public void setCost(Double cost) { this.cost = cost; }
+    public BigDecimal getCost() { return cost; }
+    public void setCost(BigDecimal cost) { this.cost = cost; }
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
     public Vehicle getVehicle() { return vehicle; }
