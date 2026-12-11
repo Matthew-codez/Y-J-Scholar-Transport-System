@@ -1,7 +1,11 @@
 package com.ywshuttle.transport.controller;
 
 import com.ywshuttle.transport.domain.Parent;
+import com.ywshuttle.transport.dto.ParentRequest;
+import com.ywshuttle.transport.dto.ParentResponse;
+import com.ywshuttle.transport.exception.ResourceNotFoundException;
 import com.ywshuttle.transport.helper.ApiResponse;
+import com.ywshuttle.transport.mapper.ParentMapper;
 import com.ywshuttle.transport.service.ParentService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -14,31 +18,36 @@ import java.util.List;
 @RequestMapping("/api/parents")
 public class ParentController {
     private final ParentService service;
+    private final ParentMapper mapper;
 
-    public ParentController(ParentService service) {
+    public ParentController(ParentService service, ParentMapper mapper) {
         this.service = service;
+        this.mapper = mapper;
     }
 
     @GetMapping
-    public ResponseEntity<ApiResponse<List<Parent>>> getAll() {
-        return ResponseEntity.ok(ApiResponse.success("Parents retrieved successfully", service.getAllParents()));
+    public ResponseEntity<ApiResponse<List<ParentResponse>>> getAll() {
+        List<ParentResponse> body = service.getAllParents().stream().map(ParentResponse::from).toList();
+        return ResponseEntity.ok(ApiResponse.success("Parents retrieved successfully", body));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse<Parent>> getById(@PathVariable Integer id) {
+    public ResponseEntity<ApiResponse<ParentResponse>> getById(@PathVariable Integer id) {
         Parent entity = service.getParentById(id)
-                .orElseThrow(() -> new RuntimeException("Parent not found with id: " + id));
-        return ResponseEntity.ok(ApiResponse.success("Parent retrieved successfully", entity));
+                .orElseThrow(() -> new ResourceNotFoundException("Parent not found with id: " + id));
+        return ResponseEntity.ok(ApiResponse.success("Parent retrieved successfully", ParentResponse.from(entity)));
     }
 
     @PostMapping
-    public ResponseEntity<ApiResponse<Parent>> create(@Valid @RequestBody Parent entity) {
-        return new ResponseEntity<>(ApiResponse.success("Parent created successfully", service.createParent(entity)), HttpStatus.CREATED);
+    public ResponseEntity<ApiResponse<ParentResponse>> create(@Valid @RequestBody ParentRequest request) {
+        Parent saved = service.createParent(mapper.toEntity(request));
+        return new ResponseEntity<>(ApiResponse.success("Parent created successfully", ParentResponse.from(saved)), HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ApiResponse<Parent>> update(@PathVariable Integer id, @Valid @RequestBody Parent entity) {
-        return ResponseEntity.ok(ApiResponse.success("Parent updated successfully", service.updateParent(id, entity)));
+    public ResponseEntity<ApiResponse<ParentResponse>> update(@PathVariable Integer id, @Valid @RequestBody ParentRequest request) {
+        Parent updated = service.updateParent(id, mapper.toEntity(request));
+        return ResponseEntity.ok(ApiResponse.success("Parent updated successfully", ParentResponse.from(updated)));
     }
 
     @DeleteMapping("/{id}")
