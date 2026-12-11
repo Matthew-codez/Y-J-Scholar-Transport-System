@@ -26,11 +26,27 @@ public class TripScholarServiceImpl implements TripScholarService {
         return !policy.restricted() || (e.getVehicleLogEntry() != null && policy.ownsVehicle(e.getVehicleLogEntry().getVehicle()));
     }
 
+    /** Drivers may only add scholars and routes that are assigned to them. */
+    private void checkDriverRoute(TripScholar trip) {
+        if (!policy.restricted()) {
+            return;
+        }
+
+        boolean tripRouteAllowed = policy.onMyRoute(trip.getRoute());
+        boolean scholarAllowed = trip.getScholar() != null
+                && policy.onMyRoute(trip.getScholar().getRoute());
+
+        if (!tripRouteAllowed || !scholarAllowed) {
+            throw new AccessDeniedException("This scholar or route is not assigned to you");
+        }
+    }
+
     @Override
     public TripScholar createTripScholar(TripScholar entity) {
         if (!permitted(entity)) {
             throw new AccessDeniedException("You are not allowed to create records for another driver");
         }
+        checkDriverRoute(entity);
         return repository.save(entity);
     }
 
@@ -54,6 +70,7 @@ public class TripScholarServiceImpl implements TripScholarService {
         if (!permitted(entityDetails)) {
             throw new AccessDeniedException("You are not allowed to assign this record to another driver");
         }
+        checkDriverRoute(entityDetails);
         entity.setScholar(entityDetails.getScholar());
         entity.setRoute(entityDetails.getRoute());
         entity.setVehicleLogEntry(entityDetails.getVehicleLogEntry());
