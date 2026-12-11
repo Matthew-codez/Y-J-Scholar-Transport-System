@@ -1,16 +1,18 @@
 package com.ywshuttle.transport.service.impl;
 
 import com.ywshuttle.transport.domain.UserAccount;
+import com.ywshuttle.transport.domain.enums.Role;
 import com.ywshuttle.transport.repository.UserAccountRepository;
 import com.ywshuttle.transport.service.AuthService;
 import com.ywshuttle.transport.service.LoginRequest;
 import com.ywshuttle.transport.service.RegisterRequest;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-
-import java.util.Optional;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class AuthServiceImpl implements AuthService {
@@ -29,17 +31,18 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public UserAccount register(RegisterRequest request) {
         if (userAccountRepository.findByUsername(request.getUsername()).isPresent()) {
-            throw new IllegalArgumentException("Username already exists");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Username already exists");
         }
         if (userAccountRepository.findByEmail(request.getEmail()).isPresent()) {
-            throw new IllegalArgumentException("Email already exists");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already exists");
         }
 
+        // The role is always assigned server-side. An admin promotes the user afterwards.
         UserAccount user = new UserAccount(
                 request.getUsername(),
                 request.getEmail(),
                 passwordEncoder.encode(request.getPassword()),
-                Optional.ofNullable(request.getRole()).orElse("USER")
+                Role.USER.name()
         );
 
         return userAccountRepository.save(user);
@@ -47,11 +50,15 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public String login(LoginRequest request) {
-        authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword())
-        );
+        try {
+            authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword())
+            );
+        } catch (AuthenticationException e) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid username or password");
+        }
         UserAccount user = userAccountRepository.findByUsername(request.getUsername())
-                .orElseThrow(() -> new IllegalArgumentException("Invalid username or password"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid username or password"));
         return jwtService.generateToken(user.getUsername(), user.getRole());
     }
 }

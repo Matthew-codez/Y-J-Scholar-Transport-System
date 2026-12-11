@@ -3,6 +3,7 @@ package com.ywshuttle.transport.service.impl;
 import com.ywshuttle.transport.domain.VehiclePermit;
 import com.ywshuttle.transport.repository.VehiclePermitRepository;
 import com.ywshuttle.transport.service.VehiclePermitService;
+import com.ywshuttle.transport.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -34,14 +35,18 @@ public class VehiclePermitServiceImpl implements VehiclePermitService {
     @Override
     public VehiclePermit updateVehiclePermit(Integer id, VehiclePermit entityDetails) {
         VehiclePermit entity = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("VehiclePermit not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("VehiclePermit not found with id: " + id));
+        entity.setPermitNo(entityDetails.getPermitNo());
+        entity.setIssueDate(entityDetails.getIssueDate());
+        entity.setExpiryDate(entityDetails.getExpiryDate());
+        entity.setVehicle(entityDetails.getVehicle());
         return repository.save(entity);
     }
 
     @Override
     public void deleteVehiclePermit(Integer id) {
         VehiclePermit entity = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("VehiclePermit not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("VehiclePermit not found with id: " + id));
         repository.delete(entity);
     }
 }

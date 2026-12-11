@@ -3,6 +3,7 @@ package com.ywshuttle.transport.service.impl;
 import com.ywshuttle.transport.domain.Route;
 import com.ywshuttle.transport.repository.RouteRepository;
 import com.ywshuttle.transport.service.RouteService;
+import com.ywshuttle.transport.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -34,14 +35,18 @@ public class RouteServiceImpl implements RouteService {
     @Override
     public Route updateRoute(Integer id, Route entityDetails) {
         Route entity = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Route not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Route not found with id: " + id));
+        entity.setPickupArea(entityDetails.getPickupArea());
+        entity.setDropoffArea(entityDetails.getDropoffArea());
+        entity.setMonthlyFee(entityDetails.getMonthlyFee());
+        entity.setDistance(entityDetails.getDistance());
         return repository.save(entity);
     }
 
     @Override
     public void deleteRoute(Integer id) {
         Route entity = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Route not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Route not found with id: " + id));
         repository.delete(entity);
     }
 

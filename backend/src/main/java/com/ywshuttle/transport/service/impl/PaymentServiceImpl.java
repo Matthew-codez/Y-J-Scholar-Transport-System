@@ -3,6 +3,7 @@ package com.ywshuttle.transport.service.impl;
 import com.ywshuttle.transport.domain.Payment;
 import com.ywshuttle.transport.repository.PaymentRepository;
 import com.ywshuttle.transport.service.PaymentService;
+import com.ywshuttle.transport.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -34,14 +35,20 @@ public class PaymentServiceImpl implements PaymentService {
     @Override
     public Payment updatePayment(Integer id, Payment entityDetails) {
         Payment entity = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Payment not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Payment not found with id: " + id));
+        entity.setPaymentDate(entityDetails.getPaymentDate());
+        entity.setAmount(entityDetails.getAmount());
+        entity.setMethod(entityDetails.getMethod());
+        entity.setReference(entityDetails.getReference());
+        entity.setStatus(entityDetails.getStatus());
+        entity.setParent(entityDetails.getParent());
         return repository.save(entity);
     }
 
     @Override
     public void deletePayment(Integer id) {
         Payment entity = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Payment not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Payment not found with id: " + id));
         repository.delete(entity);
     }
 }
