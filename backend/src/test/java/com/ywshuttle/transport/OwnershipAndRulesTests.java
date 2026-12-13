@@ -34,7 +34,7 @@ class OwnershipAndRulesTests {
 
     private static String logEntryJson(Integer vehicleId, int opening, int closing, int business, int personal) {
         return """
-                {"date":"2026-11-01","time":"08:00:00","openingKm":%d,"closingKm":%d,
+                {"date":"2026-11-01","time":"08:00:00","fromArea":"Goodwood","toArea":"Lavis","openingKm":%d,"closingKm":%d,
                  "totalBusinessKm":%d,"totalPersonalKm":%d,"vehicleId":%d}
                 """.formatted(opening, closing, business, personal, vehicleId);
     }

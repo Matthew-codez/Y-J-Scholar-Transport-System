@@ -8,10 +8,12 @@ import com.ywshuttle.transport.helper.ApiResponse;
 import com.ywshuttle.transport.mapper.VehicleLogEntryMapper;
 import com.ywshuttle.transport.service.VehicleLogEntryService;
 import jakarta.validation.Valid;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -25,10 +27,31 @@ public class VehicleLogEntryController {
         this.mapper = mapper;
     }
 
+    /**
+     * GET /api/vehicle-log-entries
+     * Optional filters: driverId, from and to (yyyy-MM-dd), area (matches the from or to area).
+     * Drivers only ever see their own trips.
+     */
     @GetMapping
-    public ResponseEntity<ApiResponse<List<VehicleLogEntryResponse>>> getAll() {
-        List<VehicleLogEntryResponse> body = service.getAllVehicleLogEntrys().stream().map(VehicleLogEntryResponse::from).toList();
+    public ResponseEntity<ApiResponse<List<VehicleLogEntryResponse>>> getAll(
+            @RequestParam(required = false) Integer driverId,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+            @RequestParam(required = false) String area) {
+        List<VehicleLogEntryResponse> body = service.searchVehicleLogEntries(driverId, from, to, area).stream()
+                .map(VehicleLogEntryResponse::from).toList();
         return ResponseEntity.ok(ApiResponse.success("VehicleLogEntrys retrieved successfully", body));
+    }
+
+    /**
+     * GET /api/vehicle-log-entries/areas?q=lav&limit=10
+     * Area names for the from and to boxes, most used first.
+     */
+    @GetMapping("/areas")
+    public ResponseEntity<ApiResponse<List<String>>> areas(
+            @RequestParam(required = false) String q,
+            @RequestParam(defaultValue = "10") int limit) {
+        return ResponseEntity.ok(ApiResponse.success("Areas retrieved successfully", service.suggestAreas(q, limit)));
     }
 
     @GetMapping("/{id}")

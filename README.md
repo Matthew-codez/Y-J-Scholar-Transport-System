@@ -1,4 +1,4 @@
-# Y-J-Scholar-Transport-System
+# W-J Scholar Transport
 A technical to solving the businesses issues using paper logbooks to store data
 
 Spring Boot REST API (Java 21, MySQL, JWT security) for logging trips, fuel and passengers for a scholar transport business.
@@ -60,3 +60,22 @@ Each CRUD resource supports `GET` (list), `GET /{id}`, `POST`, `PUT /{id}` and `
 ```
 
 Tests use an in-memory database and their own throwaway JWT secret, so no environment setup is needed.
+
+## Logging trips
+
+A trip needs only where it went and how far. Drivers send:
+
+```json
+{
+  "fromArea": "Goodwood",
+  "toArea": "Lavis",
+  "totalBusinessKm": 32.5,
+  "vehicleId": 1
+}
+```
+
+- `date` and `time` default to now. `totalPersonalKm`, `openingKm` and `closingKm` are optional (send both odometer readings or neither).
+- Each trip records who drove it. A driver's trips always belong to that driver. An admin or the owner can add `driverId` to log a trip for someone else; without it the trip goes to their own linked driver, or the vehicle's usual driver.
+- `GET /api/vehicle-log-entries?driverId=2&from=2026-11-01&to=2026-11-30&area=lavis` filters trips (newest first). Drivers only ever see their own.
+- `GET /api/vehicle-log-entries/areas?q=lav` returns area names for the from and to boxes, most used first.
+- `GET /api/reports/usage?groupBy=DRIVER` totals kilometres per driver, using who drove each trip.
