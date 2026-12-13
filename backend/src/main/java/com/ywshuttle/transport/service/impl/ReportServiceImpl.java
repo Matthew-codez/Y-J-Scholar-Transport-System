@@ -1,5 +1,6 @@
 package com.ywshuttle.transport.service.impl;
 
+import com.ywshuttle.transport.domain.Driver;
 import com.ywshuttle.transport.domain.FuelExpense;
 import com.ywshuttle.transport.domain.Vehicle;
 import com.ywshuttle.transport.domain.VehicleLogEntry;
@@ -40,20 +41,22 @@ public class ReportServiceImpl implements ReportService {
         Map<String, Totals> rows = new TreeMap<>();
 
         for (VehicleLogEntry entry : logEntries.findByDateBetween(from, to)) {
-            if (!matches(entry.getVehicle(), vehicleId, driverId)) {
+            Driver driver = driverOf(entry);
+            if (!matches(entry.getVehicle(), driver, vehicleId, driverId)) {
                 continue;
             }
-            Totals t = rows.computeIfAbsent(key(groupBy, entry.getDate(), entry.getVehicle()), k -> new Totals());
+            Totals t = rows.computeIfAbsent(key(groupBy, entry.getDate(), entry.getVehicle(), driver), k -> new Totals());
             t.businessKm += entry.getTotalBusinessKm() == null ? 0 : entry.getTotalBusinessKm();
             t.personalKm += entry.getTotalPersonalKm() == null ? 0 : entry.getTotalPersonalKm();
             t.entries++;
         }
 
         for (FuelExpense fuel : fuelExpenses.findByDateBetween(from, to)) {
-            if (!matches(fuel.getVehicle(), vehicleId, driverId)) {
+            Driver driver = fuel.getVehicle() == null ? null : fuel.getVehicle().getDriver();
+            if (!matches(fuel.getVehicle(), driver, vehicleId, driverId)) {
                 continue;
             }
-            Totals t = rows.computeIfAbsent(key(groupBy, fuel.getDate(), fuel.getVehicle()), k -> new Totals());
+            Totals t = rows.computeIfAbsent(key(groupBy, fuel.getDate(), fuel.getVehicle(), driver), k -> new Totals());
             if (fuel.getCost() != null) {
                 t.fuelCost = t.fuelCost.add(fuel.getCost());
             }
@@ -65,24 +68,28 @@ public class ReportServiceImpl implements ReportService {
         return rows.entrySet().stream().map(e -> e.getValue().toRow(e.getKey())).toList();
     }
 
-    private static boolean matches(Vehicle vehicle, Integer vehicleId, Integer driverId) {
-        if (vehicleId == null && driverId == null) {
-            return true;
+    /** The driver who drove the trip. Older trips with no driver fall back to the vehicle's usual driver. */
+    private static Driver driverOf(VehicleLogEntry entry) {
+        if (entry.getDriver() != null) {
+            return entry.getDriver();
         }
-        if (vehicle == null) {
-            return false;
-        }
-        if (vehicleId != null && !vehicleId.equals(vehicle.getVehicleId())) {
-            return false;
-        }
-        return driverId == null
-                || (vehicle.getDriver() != null && driverId.equals(vehicle.getDriver().getDriverId()));
+        return entry.getVehicle() == null ? null : entry.getVehicle().getDriver();
     }
 
-    private static String key(ReportGroupBy groupBy, LocalDate date, Vehicle vehicle) {
+    private static boolean matches(Vehicle vehicle, Driver driver, Integer vehicleId, Integer driverId) {
+        if (vehicleId != null && (vehicle == null || !vehicleId.equals(vehicle.getVehicleId()))) {
+            return false;
+        }
+        if (driverId != null && (driver == null || !driverId.equals(driver.getDriverId()))) {
+            return false;
+        }
+        return true;
+    }
+
+    private static String key(ReportGroupBy groupBy, LocalDate date, Vehicle vehicle, Driver driver) {
         return switch (groupBy) {
             case VEHICLE -> vehicle == null ? "Unknown vehicle" : vehicle.getRegNo();
-            case DRIVER -> vehicle == null || vehicle.getDriver() == null ? "Unassigned" : vehicle.getDriver().getName();
+            case DRIVER -> driver == null ? "Unassigned" : driver.getName();
             case MONTH -> YearMonth.from(date).toString();
         };
     }

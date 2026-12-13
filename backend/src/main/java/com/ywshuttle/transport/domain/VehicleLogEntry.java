@@ -18,10 +18,16 @@ public class VehicleLogEntry {
     @Column(nullable = false)
     private LocalTime time;
 
-    @Column(name = "opening_km", nullable = false)
+    @Column(name = "from_area", length = 100)
+    private String fromArea;
+
+    @Column(name = "to_area", length = 100)
+    private String toArea;
+
+    @Column(name = "opening_km")
     private Double openingKm;
 
-    @Column(name = "closing_km", nullable = false)
+    @Column(name = "closing_km")
     private Double closingKm;
 
     @Column(name = "total_business_km", nullable = false)
@@ -33,6 +39,11 @@ public class VehicleLogEntry {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "vehicle_id")
     private Vehicle vehicle;
+
+    /** The person who drove this trip (can be the owner). Used to assign fines to the right driver. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "driver_id")
+    private Driver driver;
 
     public VehicleLogEntry() {}
 
@@ -52,6 +63,10 @@ public class VehicleLogEntry {
     public void setDate(LocalDate date) { this.date = date; }
     public LocalTime getTime() { return time; }
     public void setTime(LocalTime time) { this.time = time; }
+    public String getFromArea() { return fromArea; }
+    public void setFromArea(String fromArea) { this.fromArea = fromArea; }
+    public String getToArea() { return toArea; }
+    public void setToArea(String toArea) { this.toArea = toArea; }
     public Double getOpeningKm() { return openingKm; }
     public void setOpeningKm(Double openingKm) { this.openingKm = openingKm; }
     public Double getClosingKm() { return closingKm; }
@@ -62,4 +77,6 @@ public class VehicleLogEntry {
     public void setTotalPersonalKm(Double totalPersonalKm) { this.totalPersonalKm = totalPersonalKm; }
     public Vehicle getVehicle() { return vehicle; }
     public void setVehicle(Vehicle vehicle) { this.vehicle = vehicle; }
+    public Driver getDriver() { return driver; }
+    public void setDriver(Driver driver) { this.driver = driver; }
 }

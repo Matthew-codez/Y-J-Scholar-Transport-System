@@ -37,17 +37,17 @@ class ReportsTests {
                 "$.data.vehicleId");
 
         TestSupport.create(mockMvc, adminToken, "/api/vehicle-log-entries",
-                "{\"date\":\"2026-11-03\",\"time\":\"08:00:00\",\"openingKm\":1000,\"closingKm\":1050,\"totalBusinessKm\":40,\"totalPersonalKm\":5,\"vehicleId\":" + vehicleId + "}",
+                "{\"date\":\"2026-11-03\",\"time\":\"08:00:00\",\"fromArea\":\"Goodwood\",\"toArea\":\"Lavis\",\"openingKm\":1000,\"closingKm\":1050,\"totalBusinessKm\":40,\"totalPersonalKm\":5,\"vehicleId\":" + vehicleId + "}",
                 "$.data.logEntryId");
         TestSupport.create(mockMvc, adminToken, "/api/vehicle-log-entries",
-                "{\"date\":\"2026-11-04\",\"time\":\"08:00:00\",\"openingKm\":1050,\"closingKm\":1100,\"totalBusinessKm\":30,\"totalPersonalKm\":10,\"vehicleId\":" + vehicleId + "}",
+                "{\"date\":\"2026-11-04\",\"time\":\"08:00:00\",\"fromArea\":\"Goodwood\",\"toArea\":\"Lavis\",\"openingKm\":1050,\"closingKm\":1100,\"totalBusinessKm\":30,\"totalPersonalKm\":10,\"vehicleId\":" + vehicleId + "}",
                 "$.data.logEntryId");
         TestSupport.create(mockMvc, adminToken, "/api/fuel-expenses",
                 "{\"date\":\"2026-11-04\",\"cost\":500.00,\"litres\":25.00,\"vehicleId\":" + vehicleId + "}",
                 "$.data.expenseId");
         // outside the reporting window: must not be counted
         TestSupport.create(mockMvc, adminToken, "/api/vehicle-log-entries",
-                "{\"date\":\"2026-12-05\",\"time\":\"08:00:00\",\"openingKm\":1100,\"closingKm\":1200,\"totalBusinessKm\":90,\"totalPersonalKm\":0,\"vehicleId\":" + vehicleId + "}",
+                "{\"date\":\"2026-12-05\",\"time\":\"08:00:00\",\"fromArea\":\"Goodwood\",\"toArea\":\"Lavis\",\"openingKm\":1100,\"closingKm\":1200,\"totalBusinessKm\":90,\"totalPersonalKm\":0,\"vehicleId\":" + vehicleId + "}",
                 "$.data.logEntryId");
 
         mockMvc.perform(get("/api/reports/usage")

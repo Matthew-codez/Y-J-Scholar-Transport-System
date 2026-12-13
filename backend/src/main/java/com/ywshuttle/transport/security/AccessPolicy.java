@@ -55,7 +55,7 @@ public class AccessPolicy {
         return route != null && currentRouteIds().contains(route.getRouteId());
     }
 
-    private Integer currentDriverId() {
+    public Integer currentDriverId() {
         RequestAttributes attrs = RequestContextHolder.getRequestAttributes();
         if (attrs != null) {
             Object cached = attrs.getAttribute(DRIVER_ID_KEY, RequestAttributes.SCOPE_REQUEST);
